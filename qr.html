@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ป้าย QR Code ทางเข้าเล่น — เกมเศรษฐีอัจฉริยะ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Prompt', sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #dbeafe 0%, #f0f7ff 50%, #fef9c3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 32px;
+    }
+    .toolbar {
+      width: min(94vw, 680px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 2px solid #cbd5e1; }
+
+    .poster {
+      width: min(94vw, 680px);
+      background: #fff;
+      border-radius: 28px;
+      padding: 24px 22px 26px;
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14);
+      border: 2px solid #bfdbfe;
+      text-align: center;
+    }
+    .poster-hero {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin-bottom: 20px;
+    }
+    .poster-hero h1 {
+      margin: 0;
+      font-family: 'Mali', 'Prompt', sans-serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+    }
+    .poster-hero p {
+      margin: 6px 0 0;
+      font-size: clamp(0.9rem, 2.5vw, 1.08rem);
+      opacity: 0.95;
+    }
+    .subject-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.95);
+      color: #1e293b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .qr-frame {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #fff;
+      border: 3px solid #2563eb;
+      border-radius: 24px;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.14);
+      margin-bottom: 14px;
+    }
+    #poster-qr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .room-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      color: #1d4ed8;
+      font-family: 'Mali', 'Prompt', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 6px 22px;
+      border-radius: 16px;
+      letter-spacing: 4px;
+    }
+    .room-pill.hidden { display: none; }
+
+    .url-display {
+      font-size: 0.86rem;
+      color: var(--primary);
+      font-weight: 600;
+      word-break: break-all;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 8px auto 16px;
+      max-width: 520px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 8px;
+      font-size: 0.86rem;
+    }
+    .step-icon { font-size: 1.7rem; margin-bottom: 4px; }
+
+    .config-panel {
+      width: min(94vw, 680px);
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 10px;
+    }
+    .config-panel label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .config-panel input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .localhost-warn {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .steps { grid-template-columns: 1fr; }
+      .config-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .config-panel { display: none !important; }
+      .poster { box-shadow: none; width: 100%; border: 2px solid #2563eb; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="index.html" class="btn btn-outline">← กลับไปหน้าเกม</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="btn-download" class="btn btn-success">💾 ดาวน์โหลดรูปโปสเตอร์ QR</button>
+      <button id="btn-print" class="btn btn-primary">🖨️ พิมพ์ใบ QR ติดห้องเรียน</button>
+    </div>
+  </div>
+
+  <main class="poster">
+    <div class="poster-hero">
+      <h1>🎲 เกมเศรษฐีอัจฉริยะ</h1>
+      <p>สแกน QR Code ด้วยกล้องสมาร์ทโฟน เพื่อเข้าเล่นเกมการเรียนรู้ทันที!</p>
+      <div class="subject-row">
+        <span class="pill">🔢 คณิตศาสตร์</span>
+        <span class="pill">🔬 วิทยาศาสตร์</span>
+        <span class="pill">📖 ภาษาไทย</span>
+        <span class="pill">🔤 ภาษาอังกฤษ</span>
+        <span class="pill">🌍 สังคมศึกษา</span>
+      </div>
+    </div>
+
+    <div class="qr-frame">
+      <div id="poster-qr"></div>
+      <div id="poster-room-pill" class="room-pill hidden">รหัสห้อง: ----</div>
+    </div>
+
+    <div id="poster-url-text" class="url-display"></div>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-icon">📸</div>
+        <strong>1. สแกน QR Code</strong>
+        <div style="color:#64748b;font-size:0.78rem">เปิดกล้องมือถือหรือ LINE สแกน</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">🦁</div>
+        <strong>2. ตั้งชื่อ & ตัวละคร</strong>
+        <div style="color:#64748b;font-size:0.78rem">พิมพ์ชื่อเล่นและเลือกตัวละคร</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">🎲</div>
+        <strong>3. กดเข้าเล่นเลย!</strong>
+        <div style="color:#64748b;font-size:0.78rem">ทอยลูกเต๋าตอบคำถาม 5 วิชา</div>
+      </div>
+    </div>
+  </main>
+
+  <section class="config-panel">
+    <div class="config-grid">
+      <div>
+        <label for="input-base-url">🔗 ลิงก์ทางเข้าเกม (อัปเดตอัตโนมัติ หรือวางลิงก์ GitHub Pages ของคุณ)</label>
+        <input type="url" id="input-base-url" placeholder="https://username.github.io/edupoly-thailand/" />
+      </div>
+      <div>
+        <label for="input-room">🔑 รหัสห้อง 4 หลัก (ถ้ามี)</label>
+        <input type="tel" id="input-room" maxlength="4" inputmode="numeric" placeholder="เช่น 4829" />
+      </div>
+    </div>
+    <div id="localhost-warn" class="localhost-warn hidden">
+      💡 ตอนนี้คุณเปิดจากเครื่องตัวเอง (localhost) — เมื่ออัปโหลดไฟล์ขึ้น <strong>GitHub Pages</strong> แล้ว ลิงก์จะกลายเป็น <code>https://ชื่อผู้ใช้.github.io/ชื่อโปรเจกต์/</code> หรือคุณสามารถพิมพ์ลิงก์ GitHub Pages ด้านบนเพื่อสร้าง QR ล่วงหน้าได้เลย!
+    </div>
+  </section>
+
+  <script type="module">
+    import { renderQRCode, downloadQRPoster } from './js/qrcode.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const defaultBase = new URL('index.html', window.location.href).href.replace(/index\.html$/, '');
+
+    const baseInput = document.getElementById('input-base-url');
+    const roomInput = document.getElementById('input-room');
+    const urlText = document.getElementById('poster-url-text');
+    const roomPill = document.getElementById('poster-room-pill');
+    const qrWrap = document.getElementById('poster-qr');
+    const warnEl = document.getElementById('localhost-warn');
+
+    baseInput.value = params.get('url') || defaultBase;
+    roomInput.value = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+
+    function getFinalUrl() {
+      let base = baseInput.value.trim() || defaultBase;
+      const room = roomInput.value.replace(/\D/g, '').slice(0, 4);
+      try {
+        const u = new URL(base);
+        if (room.length === 4) u.searchParams.set('room', room);
+        else u.searchParams.delete('room');
+        return { url: u.toString(), room: room.length === 4 ? room : '' };
+      } catch (_) {
+        return { url: base, room: room.length === 4 ? room : '' };
+      }
+    }
+
+    function updatePoster() {
+      const { url, room } = getFinalUrl();
+      renderQRCode(qrWrap, url, { size: 280 });
+      urlText.textContent = url;
+
+      if (room) {
+        roomPill.textContent = `รหัสห้อง: ${room}`;
+        roomPill.classList.remove('hidden');
+      } else {
+        roomPill.classList.add('hidden');
+      }
+
+      const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(url) || url.startsWith('file:');
+      warnEl.classList.toggle('hidden', !isLocal);
+    }
+
+    baseInput.addEventListener('input', updatePoster);
+    roomInput.addEventListener('input', updatePoster);
+
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const { url, room } = getFinalUrl();
+      downloadQRPoster({ url, roomCode: room });
+    });
+
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    updatePoster();
+  </script>
+</body>
+</html>

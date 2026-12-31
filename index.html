@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>เกมเศรษฐีอัจฉริยะ — EduPoly Thailand (ประถมศึกษา)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- PeerJS for zero-backend online multiplayer on GitHub Pages -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <!-- Crisp offline-ready ISO QR Code generator -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Floating Toast & Emoji Layer -->
+    <div id="toast-container" aria-live="polite"></div>
+    <div id="reaction-layer" aria-hidden="true"></div>
+
+    <!-- ==================== SCREEN 1: HOME ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-wrap">
+        <header class="hero-card">
+          <div class="hero-badge">🎓 สื่อการเรียนรู้ประถมศึกษา ป.1 – ป.6</div>
+          <h1 class="hero-title">🎲 เกมเศรษฐีอัจฉริยะ</h1>
+          <p class="hero-sub">
+            สนุกกับการเป็นเศรษฐีความรู้! คละโจทย์ <strong>5 วิชาพื้นฐาน</strong> ทุกตา
+          </p>
+          <div class="subject-pills">
+            <span class="pill pill-math">🔢 คณิต</span>
+            <span class="pill pill-science">🔬 วิทย์</span>
+            <span class="pill pill-thai">📖 ไทย</span>
+            <span class="pill pill-english">🔤 อังกฤษ</span>
+            <span class="pill pill-social">🌍 สังคม</span>
+          </div>
+        </header>
+
+        <!-- Scan-to-Join Welcome Banner (shown automatically when student scans a room QR code) -->
+        <div id="scan-invite-banner" class="card scan-invite-card hidden">
+          <div class="scan-invite-top">
+            <span class="scan-invite-icon">📱✨</span>
+            <div>
+              <strong id="scan-invite-title">สแกนเข้าห้อง ---- สำเร็จ!</strong>
+              <p>ตั้งชื่อเล่น เลือกตัวละครด้านล่าง แล้วกดปุ่ม "เข้าห้องเลย!" ได้เลย</p>
+            </div>
+          </div>
+          <button id="btn-quick-join-room" class="btn btn-accent btn-block">
+            🚀 เข้าห้อง ---- เลย!
+          </button>
+        </div>
+
+        <!-- Player Profile Card -->
+        <div class="card profile-card">
+          <h2 class="card-title">👤 ตั้งชื่อและเลือกตัวละครของคุณ</h2>
+          <div class="input-group">
+            <label for="input-player-name">ชื่อเล่นของคุณ</label>
+            <input
+              type="text"
+              id="input-player-name"
+              maxlength="16"
+              placeholder="เช่น น้องต้นกล้า, มะลิ..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="avatar-picker" id="home-avatar-picker" role="radiogroup" aria-label="เลือกตัวละคร"></div>
+        </div>
+
+        <!-- Play Mode Card -->
+        <div class="card modes-card">
+          <h2 class="card-title">🚀 เลือกโหมดการเล่น</h2>
+
+          <button id="btn-create-online" class="btn btn-primary btn-lg btn-block">
+            <span class="btn-icon">🌐</span>
+            <span class="btn-text">
+              <strong>สร้างห้องออนไลน์ (เล่นผ่านมือถือเพื่อนๆ)</strong>
+              <small>สร้างรหัสห้อง 4 หลัก + QR Code ให้เพื่อนสแกนเข้าเล่นพร้อมกัน</small>
+            </span>
+          </button>
+
+          <div class="join-box">
+            <input
+              type="tel"
+              id="input-room-code"
+              maxlength="4"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              placeholder="รหัสห้อง 4 หลัก"
+            />
+            <button id="btn-join-online" class="btn btn-accent">
+              📱 เข้าห้อง
+            </button>
+          </div>
+
+          <div class="divider"><span>หรือเล่นแบบออฟไลน์ / หน้าจอเดียว</span></div>
+
+          <button id="btn-open-local" class="btn btn-success btn-lg btn-block">
+            <span class="btn-icon">👥</span>
+            <span class="btn-text">
+              <strong>เล่นเครื่องเดียวกัน / แข่งกับบอท AI</strong>
+              <small>เพิ่มผู้เล่นได้ 2–6 คน หรือฝึกเล่นคนเดียวแข่งกับบอท</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Footer Utilities -->
+        <div class="home-actions">
+          <button id="btn-open-qr-portal" class="btn btn-qr-entrance">
+            📱 QR ทางเข้าเล่น
+          </button>
+          <button id="btn-open-stats" class="btn btn-outline">
+            🏆 สถิติการชนะ
+          </button>
+          <button id="btn-open-rules" class="btn btn-outline">
+            ❓ กติกา
+          </button>
+          <button id="btn-home-mute" class="btn btn-outline btn-icon-only" title="เปิด/ปิดเสียง">
+            🔊
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: LOBBY / SETUP ==================== -->
+    <section id="screen-lobby" class="screen">
+      <div class="lobby-wrap">
+        <div class="lobby-header">
+          <button id="btn-lobby-back" class="btn btn-ghost">← กลับหน้าหลัก</button>
+          <h2 id="lobby-title">ห้องเตรียมตัว</h2>
+        </div>
+
+        <!-- Online Room Share Banner (only in online mode) -->
+        <div id="online-share-card" class="card share-card hidden">
+          <div class="share-top">
+            <div>
+              <div class="share-label">รหัสห้องออนไลน์</div>
+              <div id="display-room-code" class="room-code-big">----</div>
+            </div>
+            <div class="share-qr-wrap" id="lobby-qr-box" title="แตะเพื่อขยาย QR เต็มจอ">
+              <div id="room-qr-canvas"></div>
+            </div>
+          </div>
+          <p class="share-hint">เพื่อนๆ เปิดกล้องมือถือสแกน QR Code (หรือแตะที่ QR เพื่อขยายเต็มจอฉายหน้าห้อง!)</p>
+          <div class="share-btns">
+            <button id="btn-enlarge-room-qr" class="btn btn-primary btn-sm">🖥️ ขยาย QR เต็มจอ</button>
+            <button id="btn-copy-link" class="btn btn-outline btn-sm">🔗 คัดลอกลิงก์</button>
+            <button id="btn-download-room-qr" class="btn btn-outline btn-sm">💾 รูป QR</button>
+            <button id="btn-copy-code" class="btn btn-outline btn-sm">📋 รหัส</button>
+          </div>
+        </div>
+
+        <!-- Players List -->
+        <div class="card">
+          <div class="card-head-row">
+            <h3 class="card-title">👥 รายชื่อผู้เล่น (<span id="lobby-player-count">0</span>/6)</h3>
+            <div id="lobby-add-controls" class="inline-btns">
+              <button id="btn-add-human" class="btn btn-sm btn-outline">+ เพิ่มคน</button>
+              <button id="btn-add-bot" class="btn btn-sm btn-secondary">+ เพิ่มบอท AI</button>
+            </div>
+          </div>
+          <div id="lobby-players-list" class="player-setup-list"></div>
+        </div>
+
+        <!-- Game Settings -->
+        <div class="card" id="lobby-settings-card">
+          <h3 class="card-title">⚙️ ตั้งค่าการเรียนรู้และเกม</h3>
+          <div class="mix-banner">
+            ✨ ระบบ<strong>คละ 5 วิชาพื้นฐานอัตโนมัติในแต่ละตา</strong> (คณิต • วิทย์ • ไทย • อังกฤษ • สังคม) ไม่ซ้ำวิชาติดกัน
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-item">
+              <label for="select-grade">ระดับชั้นเนื้อหา</label>
+              <select id="select-grade">
+                <option value="all">คละทุกระดับ ป.1 – ป.6 (แนะนำ)</option>
+                <option value="lower">ประถมต้น ป.1 – ป.3</option>
+                <option value="upper">ประถมปลาย ป.4 – ป.6</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label for="select-rounds">จำนวนรอบการเล่น</label>
+              <select id="select-rounds">
+                <option value="10">10 รอบ (จบไว ~10 นาที)</option>
+                <option value="15" selected>15 รอบ (มาตรฐาน ~15 นาที)</option>
+                <option value="25">25 รอบ (จุใจ)</option>
+                <option value="0">ไม่จำกัดรอบ (จนเหลือคนสุดท้าย)</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label for="select-timer">เวลาตอบคำถาม</label>
+              <select id="select-timer">
+                <option value="25" selected>25 วินาที</option>
+                <option value="40">40 วินาที</option>
+                <option value="0">ไม่จำกัดเวลา</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <button id="btn-start-game" class="btn btn-primary btn-lg btn-block">
+            🚀 เริ่มเกมเศรษฐีอัจฉริยะ!
+          </button>
+          <p id="lobby-wait-msg" class="wait-msg hidden">⏳ รอหัวหน้าห้องกดเริ่มเกม...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GAME BOARD ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD Bar -->
+      <header class="game-topbar">
+        <div class="topbar-left">
+          <span id="hud-room-badge" class="badge badge-online hidden">ห้อง ----</span>
+          <span id="hud-round" class="badge badge-round">รอบ 1/15</span>
+          <span id="hud-pot" class="badge badge-pot" title="เหรียญกองกลางสวนสนุกความรู้">🎪 100 🪙</span>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-game-mute" class="icon-btn" title="เปิด/ปิดเสียง">🔊</button>
+          <button id="btn-game-stats" class="icon-btn" title="สถิติการชนะ">🏆</button>
+          <button id="btn-game-end" class="icon-btn" title="จบเกมและสรุปผล">🏁</button>
+          <button id="btn-game-exit" class="icon-btn" title="ออกจากเกม">🚪</button>
+        </div>
+      </header>
+
+      <!-- Main Play Area (Board + Side/Bottom Panel) -->
+      <main class="game-layout">
+        <!-- 7x7 Monopoly Board -->
+        <div class="board-stage">
+          <div id="board-grid" class="board-grid">
+            <!-- Tiles 0..23 injected by JS -->
+            <!-- Center Hub -->
+            <div class="board-center">
+              <div id="turn-banner" class="turn-banner">
+                <span id="turn-avatar" class="turn-avatar">🦁</span>
+                <div class="turn-info">
+                  <div id="turn-name" class="turn-name">ตาของ ...</div>
+                  <div id="turn-sub" class="turn-sub">เตรียมทอยลูกเต๋า</div>
+                </div>
+              </div>
+
+              <div class="dice-area" id="dice-area">
+                <div class="die" id="die-1">🎲</div>
+                <div class="die" id="die-2">🎲</div>
+              </div>
+
+              <div id="center-actions" class="center-actions">
+                <button id="btn-roll-dice" class="btn btn-primary btn-roll">🎲 ทอยลูกเต๋า!</button>
+                <div id="jail-actions" class="jail-actions hidden">
+                  <button id="btn-jail-quiz" class="btn btn-success btn-sm">📚 ตอบคำถามออกฟรี</button>
+                  <button id="btn-jail-bail" class="btn btn-accent btn-sm">💰 จ่าย 100 🪙</button>
+                </div>
+              </div>
+
+              <div id="mini-log" class="mini-log"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Players Status & Reactions -->
+        <aside class="game-sidebar">
+          <div class="players-dock" id="players-dock"></div>
+
+          <div class="reaction-bar" id="reaction-bar">
+            <span class="reaction-label">ส่งกำลังใจ:</span>
+            <div class="reaction-btns" id="reaction-btns"></div>
+          </div>
+
+          <details class="log-drawer">
+            <summary>📜 ประวัติการเดินในเกม</summary>
+            <ul id="full-log-list" class="full-log-list"></ul>
+          </details>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== MODAL: QUIZ ==================== -->
+    <div id="modal-quiz" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box quiz-box">
+        <div class="quiz-header">
+          <span id="quiz-subject-badge" class="subject-badge">🔢 คณิตศาสตร์</span>
+          <span id="quiz-grade-badge" class="grade-badge">ป.1–ป.3</span>
+          <span id="quiz-timer-badge" class="timer-badge hidden">⏱️ 25s</span>
+        </div>
+        <div class="quiz-timer-track" id="quiz-timer-track">
+          <div class="quiz-timer-bar" id="quiz-timer-bar"></div>
+        </div>
+        <div class="quiz-context">
+          <h3 id="quiz-title">ชิงสิทธิ์ซื้อที่ดิน</h3>
+          <p id="quiz-subtitle"></p>
+        </div>
+        <div id="quiz-question-text" class="quiz-question"></div>
+        <div id="quiz-choices" class="quiz-choices"></div>
+        <div id="quiz-spectator-note" class="spectator-note hidden">
+          👀 กำลังรอผู้เล่นตอบคำถาม... ลองคิดคำตอบในใจไปด้วยกันนะ!
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: QUIZ RESULT ==================== -->
+    <div id="modal-quiz-result" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box result-box">
+        <div id="result-banner" class="result-banner correct">
+          <div id="result-headline" class="result-headline">🎉 ตอบถูกต้อง!</div>
+        </div>
+        <div class="result-body">
+          <div class="result-answer-box">
+            <div class="result-correct-ans">คำตอบที่ถูกต้อง: <strong id="result-correct-text"></strong></div>
+            <div class="result-explain">💡 <span id="result-explain-text"></span></div>
+          </div>
+          <p id="result-outcome-text" class="result-outcome"></p>
+          <div id="result-actions" class="result-actions"></div>
+          <div id="result-spectator-note" class="spectator-note hidden">
+            👀 รอผู้เล่นตัดสินใจ...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CARD / EVENT ==================== -->
+    <div id="modal-card" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box card-event-box">
+        <div id="card-event-icon" class="card-event-icon">⚡</div>
+        <h3 id="card-event-title" class="card-event-title">การ์ดดวง</h3>
+        <p id="card-event-desc" class="card-event-desc"></p>
+        <div id="card-event-actions" class="card-event-actions">
+          <button id="btn-card-continue" class="btn btn-primary btn-block">ตกลง</button>
+        </div>
+        <div id="card-spectator-note" class="spectator-note hidden">👀 รอผู้เล่นกดตกลง...</div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: TILE INSPECTOR ==================== -->
+    <div id="modal-tile" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="modal-tile"></div>
+      <div class="modal-box tile-info-box">
+        <button class="modal-close" data-close="modal-tile" aria-label="ปิด">✕</button>
+        <div id="tile-info-content"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: GAME OVER ==================== -->
+    <div id="modal-gameover" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box gameover-box">
+        <div class="trophy-anim">🏆</div>
+        <h2 class="gameover-title">สรุปผลการแข่งขัน!</h2>
+        <p id="gameover-reason" class="gameover-reason"></p>
+        <div id="gameover-winner-card" class="winner-highlight"></div>
+        <div id="gameover-rankings" class="rankings-list"></div>
+        <div class="saved-notice">💾 บันทึกสถิติการชนะและผลคะแนนรายวิชาลงหอเกียรติยศเรียบร้อยแล้ว!</div>
+        <div class="gameover-actions">
+          <button id="btn-gameover-stats" class="btn btn-outline">🏆 ดูหอเกียรติยศ</button>
+          <button id="btn-gameover-home" class="btn btn-primary">🏠 กลับหน้าหลัก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: STATS & LEADERBOARD ==================== -->
+    <div id="modal-stats" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="modal-stats"></div>
+      <div class="modal-box stats-box">
+        <button class="modal-close" data-close="modal-stats" aria-label="ปิด">✕</button>
+        <h2 class="modal-title">🏆 หอเกียรติยศและสถิติการเรียนรู้</h2>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="leaderboard">🥇 อันดับผู้ชนะ</button>
+          <button class="tab-btn" data-tab="history">📜 ประวัติการเล่น</button>
+        </div>
+        <div id="stats-tab-leaderboard" class="tab-panel active"></div>
+        <div id="stats-tab-history" class="tab-panel"></div>
+        <div class="stats-footer">
+          <button id="btn-export-stats" class="btn btn-sm btn-outline">📤 ส่งออกสถิติ (JSON)</button>
+          <label class="btn btn-sm btn-outline file-btn">
+            📥 นำเข้าสถิติ
+            <input type="file" id="input-import-stats" accept=".json" hidden />
+          </label>
+          <button id="btn-clear-stats" class="btn btn-sm btn-danger-ghost">🗑️ ล้างสถิติ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: QR ENTRANCE PORTAL ==================== -->
+    <div id="modal-qr-portal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="modal-qr-portal"></div>
+      <div class="modal-box qr-portal-box">
+        <button class="modal-close" data-close="modal-qr-portal" aria-label="ปิด">✕</button>
+        <h2 class="modal-title">📱 QR Code ทางเข้าเล่นสำหรับนักเรียน</h2>
+        <p class="qr-portal-sub">ให้นักเรียนใช้กล้องสมาร์ทโฟนสแกน QR Code ด้านล่างเพื่อเปิดหน้าเกมได้ทันที!</p>
+
+        <div class="qr-stage">
+          <div id="portal-qr-canvas" class="qr-canvas-frame"></div>
+          <div id="portal-room-badge" class="portal-room-badge hidden">รหัสห้อง: ----</div>
+          <div id="portal-url-preview" class="portal-url-preview"></div>
+        </div>
+
+        <div id="portal-localhost-note" class="qr-localhost-note hidden">
+          💡 ตอนนี้เปิดจากเครื่องตัวเอง (localhost) — เมื่ออัปโหลดขึ้น <strong>GitHub Pages</strong> แล้ว QR จะชี้ไปลิงก์ออนไลน์ให้อัตโนมัติ หรือพิมพ์ลิงก์ GitHub Pages ด้านล่างเพื่อสร้าง QR ล่วงหน้าได้ทันที
+        </div>
+
+        <div class="qr-portal-controls">
+          <div class="input-group">
+            <label for="input-portal-url">🔗 ลิงก์ทางเข้าเกม (แก้ไขเป็นลิงก์ GitHub Pages ได้)</label>
+            <input type="text" id="input-portal-url" placeholder="https://username.github.io/edupoly-thailand/" />
+          </div>
+          <div class="input-group">
+            <label for="input-portal-room">🔑 ผูกรหัสห้อง 4 หลัก (ไม่บังคับ — สแกนแล้วเข้าห้องทันที)</label>
+            <input type="tel" id="input-portal-room" maxlength="4" inputmode="numeric" placeholder="เว้นว่าง หรือใส่รหัส 4 หลัก" />
+          </div>
+        </div>
+
+        <div class="qr-portal-actions">
+          <button id="btn-portal-download" class="btn btn-success">💾 ดาวน์โหลดโปสเตอร์ QR (PNG)</button>
+          <a id="btn-portal-poster-page" href="qr.html" target="_blank" class="btn btn-primary">🖥️ เปิดหน้าจอเต็ม / พิมพ์ป้าย QR</a>
+          <button id="btn-portal-copy" class="btn btn-outline">🔗 คัดลอกลิงก์ทางเข้า</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: RULES ==================== -->
+    <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="modal-rules"></div>
+      <div class="modal-box rules-box">
+        <button class="modal-close" data-close="modal-rules" aria-label="ปิด">✕</button>
+        <h2 class="modal-title">❓ กติกาเกมเศรษฐีอัจฉริยะ</h2>
+        <ol class="rules-list">
+          <li><strong>คละ 5 วิชาทุกตา:</strong> ทุกครั้งที่ซื้อที่ดิน อัปเกรด เปิดหีบ หรือท้าดวลค่าเช่า ระบบจะสุ่มคำถามจาก 5 วิชาพื้นฐาน (คณิต วิทย์ ไทย อังกฤษ สังคม) โดยไม่ซ้ำวิชาติดกัน</li>
+          <li><strong>ซื้อที่ดินพร้อมส่วนลด:</strong> ตกช่องที่ดินว่างแล้วตอบคำถามถูก รับโบนัส <strong>+30 🪙</strong> และซื้อที่ดินลดราคา <strong>20%</strong>!</li>
+          <li><strong>อัปเกรดบ้าน/แลนด์มาร์ก:</strong> กลับมาตกที่ดินตัวเอง ตอบคำถามถูกสร้างบ้านเพิ่มได้ในราคาลด <strong>50%</strong> (สูงสุด 3 ดาว ⭐)</li>
+          <li><strong>ท้าดวลลดค่าเช่า 50%:</strong> ตกที่ดินของเพื่อน มีสิทธิ์ตอบคำถามเพื่อลดค่าเช่าลงครึ่งหนึ่ง!</li>
+          <li><strong>ห้องสมุดทบทวน:</strong> หากถูกส่งไปห้องติวเข้ม ตาหน้าตอบคำถามให้ถูกเพื่อออกฟรีและทอยลูกเต๋าทันที</li>
+          <li><strong>ผู้ชนะ & เก็บสถิติ:</strong> ผู้ที่มีทรัพย์สินรวม (เหรียญ + มูลค่าที่ดินและบ้าน) สูงสุดเมื่อครบจำนวนรอบ หรือเป็นเศรษฐีคนสุดท้าย จะเป็นผู้ชนะและถูกบันทึกสถิติในหอเกียรติยศอัตโนมัติ!</li>
+        </ol>
+        <button class="btn btn-primary btn-block" data-close="modal-rules">เข้าใจแล้ว ไปลุยกันเลย!</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
